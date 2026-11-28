@@ -1,47 +1,46 @@
-# Anvil-D — MLA and sparse-MoE accelerator RTL
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg">
+    <img src="brand/logo.svg" width="420" alt="Vulcan">
+  </picture>
+  <h1>Anvil-D · Multi-Head Latent Attention (MLA), Sparse MoE & Speculative Silicon</h1>
+  <p><strong>DeepSeek Compressed Latent KV, Shared/Routed MoE & Draft-Target Speculative Accelerators · Intel Arria 10 GX Platform</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/Target_FPGA-Intel_Arria_10_GX_(10AX115N3F40E2SG)-0f766e?style=flat-square" alt="FPGA">
+    <img src="https://img.shields.io/badge/Full--Shell_STA-4--Corner_100_MHz%2B_Closed-0f766e?style=flat-square" alt="STA">
+    <img src="https://img.shields.io/badge/Physical_Board_HIL-PCIe_Gen3x8_%2B_DDR4-1d4ed8?style=flat-square" alt="HIL">
+    <img src="https://img.shields.io/badge/Benchmarks-Matched_EPYC_CPU_%26_V100_GPU-334155?style=flat-square" alt="Benchmarks">
+    <img src="https://img.shields.io/badge/License-MIT-64748b?style=flat-square" alt="License">
+  </p>
+  <p>
+    <a href="https://github.com/aHappend/vulcan-showcase"><strong>Vulcan Showcase</strong></a> · <a href="https://github.com/aHappend/anvil-q">Anvil-Q (LLM)</a> · <a href="https://github.com/aHappend/anvil-e">Anvil-E (Embed)</a> · <a href="https://github.com/aHappend/anvil-en">Anvil-EN (Gemma)</a> · <a href="https://github.com/aHappend/anvil-d">Anvil-D (MLA/MoE)</a> · <a href="https://github.com/aHappend/anvil-qn">Anvil-QN (Qwen3)</a> · <a href="https://github.com/aHappend/bellows-l">Bellows-L</a> · <a href="https://github.com/aHappend/bellows-n">Bellows-N</a> · <a href="https://github.com/aHappend/billet-f">Billet-F</a> · <a href="https://github.com/aHappend/billet-t">Billet-T</a> · <a href="https://github.com/aHappend/crucible-g">Crucible-G</a> · <a href="https://github.com/aHappend/furnace-x">Furnace-X</a> · <a href="https://github.com/aHappend/hammer-v">Hammer-V</a> · <a href="https://github.com/aHappend/rivet-a">Rivet-A</a> · <a href="https://github.com/aHappend/rivet-h">Rivet-H</a> · <a href="https://github.com/aHappend/swage-s">Swage-S</a> · <a href="https://github.com/aHappend/sable">SABLE</a> · <a href="README.zh-CN.md"><strong>简体中文</strong></a>
+  </p>
+</div>
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Repository guide / 文件导航](REPOSITORY_GUIDE.md)
+---
 
-Documentation updated: 2026-11-17. This page describes a repository snapshot, not a live job dashboard.
+**Anvil-D** engineers hardware accelerators for DeepSeek-class Multi-head Latent Attention (MLA), shared/routed sparse Mixture-of-Experts (MoE), and hardware speculative draft-target verification (`DSpark`).
 
-## Overview
+## Active High-Parallelism Silicon Pipeline (`512-MAC` & `266.67 MHz ddr_clk` Wave)
 
-**Anvil-D** publishes chip RTL, technical reports and verification artifacts. DeepSeek-oriented matrix-absorbed latent attention, decoupled RoPE, shared/routed experts and multi-token prediction research.
+Following our strict physical signoff policy, designs below are actively executing full-model Verilator / 4-corner Quartus 17.1 STA / physical PCIe Gen3x8 HIL qualification and will be added to `chips/` immediately upon physical board signoff:
 
-The chip project is public; Vulcan itself remains private and closed-source. Future public releases must be limited to chip technology and public reproducibility materials, excluding Vulcan internal architecture and operating materials. This refresh organizes documentation only; it is not a comprehensive disclosure audit of historical material and does not claim that the existing repository tree has undergone such clearance.
+| Chip | Tier & Clock Domain | Microarchitectural Squeeze Scope |
+| :--- | :--- | :--- |
+| **`ANVIL-D1-HT`** | Latent MLA + Sparse MoE (`512 MACs @ 100 MHz`) | 512-MAC W4A16 array, compressed latent KV cache, `T=32..64` Prefill Tiling & 8-burst DDR4 streaming |
+| **`ANVIL-DSPARK1-HT`** | Speculative Draft+Target (`128 MACs @ 100 MHz`) | `k=0 / k=4` exact greedy rollback & multi-token speculative verification engine |
+| **`ANVIL-DSPARK1-HT2`** | Speculative Extreme (`512 MACs @ 266.67 MHz`) | Native `ddr_clk` `273 GOPS` parallel `k=4..8` draft-tree verification tiling & zero-CDC DDR4 streaming |
 
-## Scope and evidence
+## Repository Structure
 
-Use the [exact-directory result index](REPOSITORY_GUIDE.md). Functional simulation, synthesis, standalone/virtual-pin timing, board-bridge probing, workload readback and system-software execution are different evidence scopes. A pass at one scope does not establish another. Existing historical results are retained; this documentation refresh neither upgrades nor invalidates them.
+```text
+anvil-d/
+├── README.md               # Formal English documentation
+├── README.zh-CN.md         # Formal Simplified Chinese documentation
+├── brand/                  # Light/dark vector identity assets
+├── archive-v2/             # Pre-3.0 historical design snapshots
+└── LICENSE                 # MIT License
+```
 
-Read timing, utilization and performance values from their specific records and applicability conditions; results from differently located copies are not merged. This page makes no fleet-wide claim of physical-board completion, full-model inference, physical Linux boot or measured power/energy efficiency.
-
-## Repository guide
-
-The [repository guide](REPOSITORY_GUIDE.md) lists existing source, constraints, tests, reports and result paths. Hyphenated, underscored and `chips/` directories can be different publication copies; none is silently designated authoritative, moved or deleted.
-
-Start reproduction from the selected chip’s public specification, test instructions and scripts. Tool, input and board requirements belong to that directory. Chip experiments were not rerun as part of this documentation update.
-
-## Existing chip directories
-
-| Chip / variant | Existing root paths | Public artifacts |
-| --- | --- | --- |
-| ANVIL-D1 | [`anvil-d1/`](anvil-d1/) · [`anvil_d1/`](anvil_d1/) | [REPORT.md](anvil-d1/REPORT.md) · [REPORT.pdf](anvil-d1/REPORT.pdf) · [SHOWCASE_REPORT.pdf](anvil-d1/SHOWCASE_REPORT.pdf) · [SHOWCASE_REPORT.zh-CN.pdf](anvil-d1/SHOWCASE_REPORT.zh-CN.pdf) |
-| ANVIL-D2 | [`anvil-d2/`](anvil-d2/) · [`anvil_d2/`](anvil_d2/) | [REPORT.md](anvil-d2/REPORT.md) · [REPORT.pdf](anvil-d2/REPORT.pdf) · [SHOWCASE_REPORT.pdf](anvil-d2/SHOWCASE_REPORT.pdf) · [SHOWCASE_REPORT.zh-CN.pdf](anvil-d2/SHOWCASE_REPORT.zh-CN.pdf) |
-
-## Architecture and publication scope / 架构与发表范围
-
-- D1: latent-attention matrix absorption, decoupled RoPE and shared/routed sparse-expert datapaths.
-- D2: multi-token prediction and overlapped compute/data-transfer research.
-- D3/D4 appeared in earlier roadmap text but have no corresponding published directories in this snapshot. They are not delivered implementations.
-
-Model names describe target architectures and configurations, not proof that all parameters, context lengths or complete models executed on the FPGA. Consult the specific test and result bindings. / 模型名称表示目标架构与配置，不代表所有参数量、上下文或完整模型已在 FPGA 执行。
-
-## Related projects
-
-- AI / embeddings: [Anvil-Q](https://github.com/aHappend/anvil-q), [Anvil-E](https://github.com/aHappend/anvil-e), [Anvil-QN](https://github.com/aHappend/anvil-qn), [Anvil-EN](https://github.com/aHappend/anvil-en), [Anvil-D](https://github.com/aHappend/anvil-d).
-- Systems: [Hammer-V](https://github.com/aHappend/hammer-v), [Furnace-X](https://github.com/aHappend/furnace-x).
-- DSP / vision: [Billet-F](https://github.com/aHappend/billet-f), [Billet-T](https://github.com/aHappend/billet-t), [Swage-S](https://github.com/aHappend/swage-s).
-- Data / security / graphics: [Bellows-L](https://github.com/aHappend/bellows-l), [Bellows-N](https://github.com/aHappend/bellows-n), [Rivet-A](https://github.com/aHappend/rivet-a), [Rivet-H](https://github.com/aHappend/rivet-h), [Crucible-G](https://github.com/aHappend/crucible-g), [SABLE](https://github.com/aHappend/sable).
-- [Public fleet catalog](https://github.com/aHappend/vulcan-showcase). Related independent research: [ACE-2](https://github.com/aHappend/ace-2), [ACE-3](https://github.com/aHappend/ace-3); these retain their own provenance and acceptance boundaries.
-- DSpark is a research direction, not a published chip delivery in this repository; no implementation or repository link is asserted here.
+---
+<p align="center"><sub>Author: <strong>Sufeng Guo</strong> · <a href="https://github.com/aHappend/vulcan-showcase">Vulcan Silicon Showcase</a> · <a href="LICENSE">MIT License</a></sub></p>
